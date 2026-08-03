@@ -1,161 +1,240 @@
 # CloudCost Detective AI
 
-CloudCost Detective AI is an Explainable GenAI-powered Cost Optimization Platform for Oracle Cloud Infrastructure (OCI). The platform monitors, analyzes, forecasts, simulates, and optimizes cloud expenditure.
+[![Python Version](https://img.shields.io/badge/python-3.11%20%7C%203.13-blue.svg)](https://www.python.org/)
+[![Django Version](https://img.shields.io/badge/django-6.0-green.svg)](https://www.djangoproject.com/)
+[![License](https://img.shields.io/badge/license-MIT-purple.svg)](./LICENSE)
+[![Docker Support](https://img.shields.io/badge/docker-compatible-blue.svg)](https://www.docker.com/)
+[![PostgreSQL](https://img.shields.io/badge/postgresql-15-blue.svg)](https://www.postgresql.org/)
+[![Oracle Cloud Infrastructure](https://img.shields.io/badge/oci-connector-orange.svg)](https://www.oracle.com/cloud/)
+
+**CloudCost Detective AI** is a professional, multi-tenant Explainable GenAI-powered Cloud Cost Optimization and Analytics Platform built for Oracle Cloud Infrastructure (OCI). The platform ingests, aggregates, and analyzes OCI expenditure, offering users interactive charts, statistical anomaly detection, idle resource waste insights, automated derechos recommendations, linear regression forecasting, sandbox simulations, and executive reporting.
 
 ---
 
-## Tech Stack
-* **Framework**: Django 6.0, Django REST Framework 3.16
-* **Database**: PostgreSQL (Production) / SQLite (Local Development Fallback)
-* **Data Processing**: pandas
-* **Containerization**: Docker & Docker Compose
-* **Asynchronous Integration**: Celery 5.6 & Redis 5.0 (Planned for background syncing and task automation)
+## 🚀 Key Features
+
+- **Multi-Tenant Workspace Isolation**: Session-based context switching with strict RBAC boundary checks.
+- **Double Ingestion Channel**: Supports both automated background sync using the OCI SDK and direct manual CSV uploads.
+- **Pandas Ingestion Pipeline**: High-performance pandas-driven file parser with header mapping, deduplication, row-level validation, and bulk insert optimization.
+- **Statistical Anomaly & Waste Detectors**: Automatic Z-Score / IQR outlier detections and scans for detached disks, orphan IPs, and idle VMs.
+- **Explainable GenAI Advice**: Synthesizes waste inputs into actionable, plain-text remediation reports using Google Gemini.
+- **Natural Language Cost Chat**: Interactive conversational interface translating human language queries directly to sanitized, isolated SQL views.
+- **Interactive Rightsizing & Forecasting**: Rightsizing advisory console and linear regression forecasting matching utilization to OCI shapes.
+- **Sandboxed Cost Simulator**: What-if modeler simulating size modifications, additions, or deletions against historical data.
+- **Executive Reporting Engines**: Generates elegant PDF summaries and CSV reports for business stakeholders.
 
 ---
 
-## Project Structure
-Below is a high-level representation of the project structure, showing the core modules and applications:
+## 🏗️ Architecture Overview
 
-```text
-CloudCost Detective AI/
-├── manage.py
-├── requirements.txt
-├── Dockerfile
-├── docker-compose.yml
-├── .env.example
-├── cloud_cost_detective/    # Global settings, URLs, ASGI/WSGI, Celery config
-├── accounts/                # Module 1: Authentication System
-├── billing/                 # Modules 2 & 3: CSV Upload and Data Processing
-├── templates/               # UI Templates (login, dashboard, billing uploads)
-├── static/                  # Style sheets and assets
-├── dashboard/               # Module 4: Dashboard views
-├── analytics/               # Modules 5, 6, 10: Anomalies, waste, and prediction
-├── ai_engine/               # Modules 7, 8, 9: AI, assistant, rightsizing
-├── simulator/               # Module 11: Cost Simulator
-├── reports/                 # Module 12: PDF/Excel Reports generator
-├── oci_connector/           # Module 14: OCI API ingestion connector
-├── remediation/             # Module 15: Approval workflow executor
-├── scheduler/               # Scheduled cron trigger definitions
-└── api/                     # Central API routes mapping
+The system processes data across a multi-tiered pipeline:
+
+```mermaid
+graph TD
+    Users[Users / Developers] -->|Web UI / APIs| Django[Django Core / DRF]
+    Django -->|RBAC Guard| RBAC[Project Isolation Boundary]
+    RBAC -->|Ingest Cost & Usage| Pandas[Pandas Parser / Bulk Insert]
+    Pandas -->|Analyze / Compute| Analytics[Anomaly & Waste Engine]
+    Analytics -->|Explainable AI| Gemini[Google Gemini APIs]
+    Gemini -->|Telemetry Sync| OCISDK[OCI Python SDK]
+    OCISDK -->|Async Queuing| Celery[Celery / Redis]
+    Celery -->|Persistent Store| DB[PostgreSQL Database]
+    DB -->|PDF Generator| Reports[ReportLab Engine]
 ```
 
 ---
 
-## Completed Features (Modules 1–3)
+## 🛠️ Technology Stack
 
-### Module 1 — Authentication System
-- **Custom User Model**: Extended user profiles to support organizations and phone numbers.
-- **Secure Authentication**: Session-based login, registration, password validation, and profile management views.
-
-### Module 2 — OCI Billing Upload
-- **Validation**: Strict size and file extension (CSV-only) verification.
-- **Billing & Usage Uploads**: Distinct web and API routes to handle both billing invoices and raw utilization data.
-- **Upload Management**: Detailed history table listing previous uploads with statuses, file details, and direct deletion options.
-
-### Module 3 — Billing Data Processing
-- **CSV Ingestion**: Handles raw OCI cost reporting columns using Pandas.
-- **Header & Row Validation**: Detects and enforces minimum required columns, mapping custom headers dynamically.
-- **Data Deduplication**: Automatically skips identical billing records.
-- **Graceful Error Handling**: Skips malformed rows (e.g. missing dates or non-decimal costs) and records skipped line count statistics.
-- **Bulk Database Insertion**: High-performance database inserts to handle large CSV datasets efficiently.
-- **Cost Aggregations**: Pre-aggregates imported rows to calculate service-wise, daily, monthly, and region-wise costs.
-- **Import Metrics**: Displays rows read, rows imported, rows skipped, and parsing statuses.
-
-*Note: In the current version, upload processing is executed synchronously within the request flow for simplicity and easier local development verification.*
+- **Framework**: Django 6.0, Django REST Framework 3.16
+- **Database**: PostgreSQL 15 (Production) / SQLite (Local fallback)
+- **Background Tasks**: Celery 5.6 & Redis 7.0
+- **Data Science**: pandas, numpy
+- **GenAI Engine**: Google Gemini API (`google-genai` SDK)
+- **Cloud Integration**: OCI Python SDK (`oci` library)
+- **Cryptography**: cryptography (Fernet AES-256)
+- **Containerization**: Docker & Docker Compose
+- **Reporting**: ReportLab (PDF compiler)
 
 ---
 
-## Installation Steps
-Follow these instructions to run the application on your local machine:
+## 📂 Project Structure
+
+```text
+CloudCost Detective AI/
+├── manage.py                # Django CLI entry point
+├── requirements.txt         # Production dependencies
+├── Dockerfile               # Multi-stage production container
+├── docker-compose.yml       # Dev/Prod services orchestrator
+├── .env.example             # Configuration settings template
+├── LICENSE                  # MIT License details
+├── CONTRIBUTING.md          # Git workflow guidelines
+├── SECURITY.md              # Vulnerability policies
+├── CHANGELOG.md             # Version history
+├── .github/                 # GitHub workflows & templates
+│   ├── workflows/           # CI/CD pipelines
+│   └── ISSUE_TEMPLATE/      # Issue configurations
+├── docs/                    # Technical deep-dives
+│   ├── Architecture.md      # Architecture detailed notes
+│   ├── Deployment.md        # Deployment instructions
+│   ├── OCI-Integration.md   # OCI credential and sync logic
+│   └── Security.md          # Multi-tenancy and encryption details
+├── cloud_cost_detective/    # Project settings & URL routing
+├── accounts/                # Tenant registration, memberships, and RBAC
+├── billing/                 # CSV uploads, database parsers, cost summaries
+├── dashboard/               # Main analytics layout and metrics
+├── analytics/               # Anomalies, waste, and forecasting views
+├── ai_engine/               # Gemini client calls & explainability engine
+├── simulator/               # Sandbox cost simulator console
+├── reports/                 # PDF & CSV export modules
+├── oci_connector/           # OCI SDK connections, encryptors, & sync tasks
+├── remediation/             # Waste approval workflows and executor
+├── scheduler/               # Cron definitions
+└── api/                     # DRF REST routing handlers
+```
+
+---
+
+## 📋 Summary of Project Modules (Modules 1–15)
+
+1. **Module 1 (Authentication System)**: Multi-tenant workspace registration, custom profile models, and session administration.
+2. **Module 2 (OCI Billing Upload)**: Web interfaces and REST endpoints for raw invoice and resource utilization CSV files.
+3. **Module 3 (Billing Data Processing)**: High-speed Pandas pipeline parsing data, executing validation checks, and inserting records in bulk.
+4. **Module 4 (Interactive Dashboard)**: Interactive daily, regional, and service cost dashboards.
+5. **Module 5 (Cost Anomaly Detection)**: Automated outlier checks leveraging sliding window Z-score and IQR computations.
+6. **Module 6 (Resource Waste Detection)**: Scans inventories to identify unattached volumes, idle VMs, and unused IPs.
+7. **Module 7 (Explainable AI Engine)**: Generates human-readable mitigation recommendations from waste items using Gemini.
+8. **Module 8 (Natural Language Cost Chat)**: Natural language prompt-to-SQL compiler with project boundaries.
+9. **Module 9 (Rightsizing Recommendations)**: Matches instance workloads to optimal OCI shapes based on CPU/RAM metrics.
+10. **Module 10 (Monthly Cost Prediction)**: Predicts end-of-month spending using linear regression trends.
+11. **Module 11 (What-if Cost Simulator)**: Simulates shape modifications, resource removals, or scaling actions against historical logs.
+12. **Module 12 (Executive PDF Reports)**: Elegant multi-page PDF digests showcasing monthly costs and anomalies.
+13. **Module 13 (Multi-user & Tenancy)**: Project switching mechanisms and RBAC decorators protecting resources.
+14. **Module 14 (OCI API Integration)**: Directly interacts with OCI Usage and Monitoring APIs with Fernet AES-256 encrypted keys.
+15. **Module 15 (Deployment & Production)**: Production Docker container setups, Gunicorn config, and health diagnostic paths.
+
+---
+
+## 💻 Local Development Setup
 
 ### Prerequisites
 - Python 3.11 or later
-- pip (Python package installer)
+- Redis Server (Required for Celery background tasks)
 
-### Setup Instructions
+### Step-by-Step Installation
+
 1. **Clone the repository**:
    ```bash
-   git clone <repository-url>
+   git clone https://github.com/bharanisrinivasa/CloudCost-Detective-AI-final.git
    cd "CloudCost Detective AI"
    ```
 
-2. **Create a virtual environment**:
+2. **Initialize and Activate Virtual Environment**:
    ```bash
    python -m venv .venv
+   # Windows PowerShell
+   .venv\Scripts\Activate.ps1
+   # Linux/macOS
+   source .venv/bin/activate
    ```
 
-3. **Activate the virtual environment**:
-   * **Windows (PowerShell)**:
-     ```powershell
-     .venv\Scripts\Activate.ps1
-     ```
-   * **Linux / macOS**:
-     ```bash
-     source .venv/bin/activate
-     ```
-
-4. **Install project dependencies**:
+3. **Install Dependencies**:
    ```bash
    pip install -r requirements.txt
    ```
 
-*Note: Modules 1–3 run locally using Python and the default SQLite database. Installing/running Redis or Celery is not required for local developer testing of these modules.*
-
----
-
-## Environment Variables
-Configuration is handled via environment variables. To run the project:
-
-1. Copy `.env.example` to `.env`:
+4. **Configure Environment Variables**:
+   Copy the configuration template:
    ```bash
    cp .env.example .env
    ```
-2. Adjust the values inside `.env` if necessary.
+   *Modify `.env` to supply database, OCI credentials, and Gemini API keys.*
 
-| Variable Name | Description | Default |
-|---|---|---|
-| `SECRET_KEY` | Django security signing key | `django-insecure-placeholder` |
-| `DEBUG` | Django debug toggle | `True` |
-| `DB_ENGINE` | Database engine | `django.db.backends.sqlite3` |
-| `DB_NAME` | Database filename/identifier | `db.sqlite3` |
-| `DB_HOST` | Database host | `localhost` |
-| `DB_PORT` | Database port | `5432` |
-
----
-
-## Running the Project
-1. **Run Database Migrations**:
+5. **Run Migrations & Create Administrator**:
    ```bash
    python manage.py migrate
-   ```
-
-2. **Create an Admin Superuser**:
-   ```bash
    python manage.py createsuperuser
    ```
 
-3. **Start the Development Server**:
+6. **Start Dev Server & Tasks**:
    ```bash
+   # Run Django Server
    python manage.py runserver
+   
+   # Run Celery Worker (In another terminal)
+   celery -A cloud_cost_detective worker --loglevel=info
    ```
-
-4. **Access the Portal**:
-   Open [http://127.0.0.1:8000/](http://127.0.0.1:8000/) in your browser and log in with your superuser credentials.
 
 ---
 
-## Future Roadmap (Modules 4–15)
-The platform is designed to scale across the following module specifications:
+## 🐳 Docker Production Deployment
 
-- **Module 4 — Interactive Dashboard**: High-level cost graphs, upload trends, and KPI summaries.
-- **Module 5 — Cost Anomaly Detection**: Z-score and IQR models identifying unexpected spending spikes.
-- **Module 6 — Resource Waste Detection**: Identification of idle compute instances, unattached block storage volumes, and orphan public IPs.
-- **Module 7 — Explainable AI Engine**: Generation of plain-text optimization recommendations with evidence and confidence scores.
-- **Module 8 — Natural Language Cost Chat**: Interactive LLM agent converting user questions to SQL queries and data summaries.
-- **Module 9 — Rightsizing Recommendations**: OCI instance scaling suggestions matching performance requirements to resource sizing.
-- **Module 10 — Monthly Cost Prediction**: Regression forecasting predicting end-of-month OCI invoices.
-- **Module 11 — What-if Cost Simulator**: Interactive planning console measuring sandbox modifications against historical spend data.
-- **Module 12 — Executive PDF Reports**: Automated email/downloadable PDF digests for financial reviews.
-- **Module 13 — Multi-user & Team Features**: Advanced role-based access controls (RBAC) and tenancy isolation.
-- **Module 14 — OCI API Integration**: Direct link to live OCI Usage APIs and SDK configuration.
-- **Module 15 — Deployment & Production**: Fully automated cloud deployment, production configuration, and scale-out setups.
+To spin up the entire production stack (Django, PostgreSQL, Redis, Celery, and Celery Beat) using Docker Compose:
+
+1. Configure production values in your `.env` file (ensure `DEBUG=False`).
+2. Build and launch all containers:
+   ```bash
+   docker compose up -d --build
+   ```
+3. Run migrations and collect static files:
+   ```bash
+   docker compose exec web python manage.py migrate
+   docker compose exec web python manage.py collectstatic --noinput
+   ```
+
+---
+
+## 🧪 Running Tests
+
+All features are covered by django test suites. The tests mock OCI APIs and Gemini interfaces to ensure fast, isolated, and offline operation.
+
+To execute tests:
+```bash
+# Run tests inside local virtual environment
+python manage.py test
+
+# Verify system checklist compliance
+python manage.py check
+```
+
+---
+
+## 🔐 Security & Multi-Tenancy
+
+- **Tenant Isolation**: Users only see data for their active project. Database queries are scoped strictly by active project parameters.
+- **Fail-Closed Encryption**: OCI private keys are encrypted using base64 AES-256 Fernet tokens. The application fails to launch if key configurations are missing or insecure in production mode.
+- **No Secrets Commits**: The repository enforces exclusions for `.env`, `db.sqlite3`, and private key formats.
+
+---
+
+## 🛣️ Future Roadmap
+
+- **Multi-Cloud Integration**: Extend ingestion and waste detection to support AWS and Azure resources.
+- **Remediation Automation**: Auto-execute approved scale-down actions directly in OCI using the SDK.
+- **Savings Auto-Alerts**: Trigger slack, teams, or email notifications for critical cost anomalies.
+
+---
+
+## 📸 Screenshots
+
+*(Visual representations of the dashboard and simulator modules will be populated here).*
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome! Please read our [CONTRIBUTING.md](./CONTRIBUTING.md) and [SECURITY.md](./SECURITY.md) guidelines prior to opening pull requests.
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License. See [LICENSE](./LICENSE) for details.
+
+---
+
+## 👤 Author
+
+**Bharani Srinivasa Murthy**
+- GitHub: [@bharanisrinivasa](https://github.com/bharanisrinivasa)
+- Organization: CloudCost Detective AI Core Team

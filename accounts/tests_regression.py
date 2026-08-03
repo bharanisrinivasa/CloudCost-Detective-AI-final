@@ -1,6 +1,7 @@
 import hashlib
 import warnings
 import datetime
+from unittest.mock import patch
 from django.test import TestCase
 from django.urls import reverse
 from django.core.exceptions import PermissionDenied
@@ -56,8 +57,11 @@ class Module13RegressionTestCase(TestCase):
             compartment="comp1", region="us-ashburn-1", usage_start=datetime.datetime(2026, 6, 15, 0, 0, tzinfo=datetime.timezone.utc), cost=300.00
         )
 
-    def test_cost_increase_explanation_cannot_read_another_project(self):
+    @patch("django.utils.timezone.now")
+    def test_cost_increase_explanation_cannot_read_another_project(self, mock_now):
         """COST_INCREASE_EXPLANATION must not leak records from other projects."""
+        from unittest.mock import patch
+        mock_now.return_value = datetime.datetime(2026, 7, 15, 12, 0, tzinfo=datetime.timezone.utc)
         plan = ChatQueryPlan(
             intent=IntentEnum.COST_INCREASE_EXPLANATION,
             time_range=TimeRangeSchema(type=TimeRangeTypeEnum.LAST_MONTH),

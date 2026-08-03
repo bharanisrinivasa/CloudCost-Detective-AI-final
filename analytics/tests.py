@@ -1,5 +1,6 @@
 from decimal import Decimal
 import datetime
+from unittest.mock import patch
 from django.utils import timezone
 from django.test import TestCase
 from django.urls import reverse
@@ -1097,6 +1098,9 @@ class WasteDetectionTests(TestCase):
 
 class ForecastingTests(TestCase):
     def setUp(self):
+        self.now_patcher = patch("django.utils.timezone.now", return_value=datetime.datetime(2026, 7, 24, 12, 0, tzinfo=datetime.timezone.utc))
+        self.mock_now = self.now_patcher.start()
+        
         self.user_a = User.objects.create_user(username="forecastera", email="fa@example.com", password="password123")
         self.user_b = User.objects.create_user(username="forecasterb", email="fb@example.com", password="password123")
         
@@ -1113,6 +1117,9 @@ class ForecastingTests(TestCase):
         
         self.today = timezone.localdate()
         self.current_month_index = self.today.year * 12 + self.today.month
+
+    def tearDown(self):
+        self.now_patcher.stop()
 
     def _create_record(self, user, upload, months_offset, cost, currency="USD"):
         # offset is relative to current_month_index

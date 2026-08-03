@@ -528,8 +528,10 @@ class ChatTestCase(TestCase):
         # Should be exact quantized string '230.00' (150.00 + 80.00)
         self.assertEqual(usd_cost, "230.00")
 
-    def test_previous_cost_zero(self):
+    @patch("django.utils.timezone.now")
+    def test_previous_cost_zero(self, mock_now):
         # Tests comparison calculation when previous spend was zero
+        mock_now.return_value = datetime.datetime(2026, 7, 24, 12, 0, tzinfo=datetime.timezone.utc)
         from ai_engine.services.chat.intent_schema import ChatQueryPlan, TimeRangeSchema, TimeRangeTypeEnum, IntentEnum
         # Use THIS_MONTH (which resolves MTD).
         # We will seed records in this month but zero in previous equivalent period.
