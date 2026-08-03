@@ -25,6 +25,7 @@ media/
 
 # Logs
 *.log
+logs/
 
 # Test
 .coverage
@@ -35,3 +36,17 @@ htmlcov/
 dist/
 build/
 *.egg-info/
+
+# OS Metadata
+.DS_Store
+Thumbs.db
+
+# Celery Beat Local State
+celerybeat-schedule*
+
+# Type checking / Linting
+.mypy_cache/
+.ipynb_checkpoints/
+node_modules/
+
+
